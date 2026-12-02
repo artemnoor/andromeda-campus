@@ -1,0 +1,13 @@
+{% extends "sqladmin/create.html" %}
+{% from 'sqladmin/campus_fields.html' import campus_fields with context %}
+{% block create_form %}
+<form method="post" enctype="multipart/form-data">
+  {% if error %}<p class="alert alert-danger" role="alert">{{ error }}</p>{% endif %}
+  {{ campus_fields(model_view, form, url_for('admin:ajax_lookup', identity=model_view.identity)) }}
+  <div class="d-flex flex-wrap gap-2">
+    <button class="btn btn-primary" type="submit" name="save" value="{{ _('Save') }}">Сохранить карточку</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('admin:list', identity=model_view.identity) }}">Вернуться к списку</a>
+  </div>
+</form>
+{% endblock %}
+

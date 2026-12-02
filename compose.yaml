@@ -1,0 +1,58 @@
+name: andromeda-campus
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: campus
+      POSTGRES_USER: campus
+      POSTGRES_PASSWORD: ${CAMPUS_DB_PASSWORD:?Set CAMPUS_DB_PASSWORD in .env}
+    volumes:
+      - campus-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U campus -d campus"]
+      interval: 3s
+      timeout: 4s
+      retries: 20
+  migrate:
+    build:
+      context: .
+      dockerfile: infra/api.Dockerfile
+    environment:
+      CAMPUS_DATABASE_URL: postgresql+psycopg://campus:${CAMPUS_DB_PASSWORD}@db:5432/campus
+      CAMPUS_DEMO: ${CAMPUS_DEMO:-1}
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["/bin/sh", "-ec", "alembic upgrade head; if [ \"$$CAMPUS_DEMO\" = '1' ]; then python -m campus.seed; fi"]
+  api:
+    build:
+      context: .
+      dockerfile: infra/api.Dockerfile
+    environment:
+      CAMPUS_DATABASE_URL: postgresql+psycopg://campus:${CAMPUS_DB_PASSWORD}@db:5432/campus
+      CAMPUS_ADMIN_SECRET: ${CAMPUS_ADMIN_SECRET:-}
+      CAMPUS_ADMIN_HTTPS: ${CAMPUS_ADMIN_HTTPS:-0}
+      CAMPUS_MODERATOR_TOKEN: ${CAMPUS_MODERATOR_TOKEN:-}
+      CAMPUS_RATE_SECRET: ${CAMPUS_RATE_SECRET:?Set CAMPUS_RATE_SECRET in .env}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8001/api/v1/health', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    command: ["uvicorn", "campus.api:app", "--host", "0.0.0.0", "--port", "8001", "--no-access-log", "--proxy-headers", "--forwarded-allow-ips", "*"]
+  web:
+    build:
+      context: .
+      dockerfile: infra/web.Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${CAMPUS_WEB_PORT:-4190}:80"
+volumes:
+  campus-db:
+
+

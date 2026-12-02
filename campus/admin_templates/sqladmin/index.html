@@ -1,0 +1,67 @@
+{% extends "sqladmin/layout.html" %}
+{% block content %}
+<div lang="ru" class="container-xl">
+  {% set can_edit_catalog = admin.authorization_backend.has_permission(request, 'organization', 'create') %}
+  {% set can_moderate = admin.authorization_backend.has_permission(request, 'feedback-report', 'list') %}
+  <section class="card mb-4" style="background:#e8f4ee;border-color:#cfe4d9;border-radius:1rem">
+    <div class="card-body p-4">
+      <p class="text-secondary mb-2">{{ request.state.staff_role_label }}</p>
+      <h1 class="mb-3">Управление Andromeda Campus</h1>
+      <div class="d-flex flex-wrap gap-2">
+        {% if can_edit_catalog %}
+          <a class="btn btn-success" href="{{ url_for('admin:create', identity='organization') }}">Добавить клуб</a>
+          <a class="btn btn-outline-success" href="{{ url_for('admin:create', identity='event') }}">Добавить мероприятие</a>
+        {% elif can_moderate %}
+          <a class="btn btn-success" href="{{ url_for('admin:list', identity='feedback-report') }}">Открыть обращения</a>
+        {% endif %}
+        <a class="btn btn-outline-secondary" href="/">Открыть сайт</a>
+      </div>
+    </div>
+  </section>
+  <div class="row row-cards mb-4">
+    {% set links = [
+      ('organization', 'Клубы', 'Найдите карточку по названию или отфильтруйте по набору и публикации.', 'ti-users'),
+      ('event', 'Мероприятия', 'Измените дату, организатора или условия участия.', 'ti-calendar'),
+      ('feedback-report', 'Обращения', 'Предложения и сообщения об ошибках от посетителей.', 'ti-message'),
+      ('moderation-decision', 'Решения по обращениям', 'Примите или отклоните предложение с комментарием.', 'ti-check')
+    ] %}
+    {% for identity, title, description, icon in links %}
+      {% if admin.authorization_backend.has_permission(request, identity, 'list') %}
+        <div class="col-sm-6">
+          <section class="card h-100">
+            <div class="card-body">
+              <i class="ti {{ icon }} fs-2 mb-3 d-inline-block" style="color:#17684e" aria-hidden="true"></i>
+              <h2 class="h3">
+                <a href="{{ url_for('admin:list', identity=identity) }}">{{ title }}</a>
+              </h2>
+              <p class="text-secondary mb-2">{{ description }}</p>
+              {% if identity in ('organization', 'event') %}
+                <a href="{{ url_for('admin:list', identity=identity).include_query_params(publication='draft') }}">Черновики</a>
+                <span class="mx-1" aria-hidden="true">·</span>
+                <a href="{{ url_for('admin:list', identity=identity).include_query_params(publication='published') }}">Опубликованные</a>
+              {% endif %}
+            </div>
+          </section>
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+  {% if can_edit_catalog %}
+    <section class="card">
+      <div class="card-body">
+        <h2 class="h3">Настройки каталога</h2>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{{ url_for('admin:list', identity='category') }}">Категории</a>
+          <a href="{{ url_for('admin:list', identity='interest') }}">Интересы</a>
+          <a href="{{ url_for('admin:list', identity='source') }}">Источники</a>
+          <a href="{{ url_for('admin:list', identity='recommendation-option') }}">Подбор по интересам</a>
+          {% if admin.authorization_backend.has_permission(request, 'staff-account', 'list') %}
+            <a href="{{ url_for('admin:view-staff-account') }}">Учётные записи</a>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}
+

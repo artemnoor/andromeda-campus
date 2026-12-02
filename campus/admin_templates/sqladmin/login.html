@@ -1,0 +1,33 @@
+{% extends "sqladmin/base.html" %}
+{% block head %}
+<style>
+  body { background: #edf4f1; }
+  .campus-login { min-height: 100dvh; display: grid; place-items: center; padding: 1.25rem; }
+  .campus-login .card { width: min(100%, 28rem); border-radius: 1.25rem; box-shadow: 0 16px 50px #12292317; }
+  .campus-brand { color: #17684e; font-weight: 700; }
+  .campus-login .btn-primary { background: #17684e; border-color: #17684e; }
+  .campus-login .btn-primary:hover { background: #11533e; border-color: #11533e; }
+</style>
+{% endblock %}
+{% block body %}
+<main class="campus-login" lang="ru">
+  <form class="card card-md" action="{{ url_for('admin:login') }}" method="post">
+    <div class="card-body">
+      <p class="campus-brand mb-2">Andromeda Campus</p>
+      <h1 class="h2 mb-4">Вход в панель управления</h1>
+      {% if error %}<p class="alert alert-danger" role="alert">Неверный логин или пароль.</p>{% endif %}
+      <div class="mb-3">
+        <label class="form-label" for="username">Логин</label>
+        <input id="username" name="username" class="form-control" autocomplete="username" maxlength="64" required>
+      </div>
+      <div class="mb-4">
+        <label class="form-label" for="password">Пароль</label>
+        <input id="password" name="password" type="password" class="form-control"
+               autocomplete="current-password" maxlength="256" required>
+      </div>
+      <button class="btn btn-primary w-100" type="submit">Войти</button>
+      <a class="d-inline-block mt-3" href="/">Вернуться на сайт</a>
+    </div>
+  </form>
+</main>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "sqladmin/edit.html" %}
+{% from 'sqladmin/campus_fields.html' import campus_fields with context %}
+{% block edit_form %}
+<form method="post" enctype="multipart/form-data">
+  {% if error %}<p class="alert alert-danger" role="alert">{{ error }}</p>{% endif %}
+  {% if obj.publication == 'published' %}
+    <a class="btn btn-outline-primary mb-3" href="{{ '/events/' if model_view.identity == 'event' else '/organizations/' }}{{ obj.slug }}">Открыть карточку на сайте</a>
+  {% endif %}
+  {{ campus_fields(model_view, form, url_for('admin:ajax_lookup', identity=model_view.identity), editing=true, obj=obj) }}
+  <div class="d-flex flex-wrap gap-2">
+    <button class="btn btn-primary" type="submit" name="save" value="{{ _('Save') }}">Сохранить изменения</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('admin:list', identity=model_view.identity) }}{% if request.url.query %}?{{ request.url.query }}{% endif %}">Вернуться к списку</a>
+  </div>
+</form>
+{% endblock %}
+
+

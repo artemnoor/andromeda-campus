@@ -1,0 +1,63 @@
+{% extends "sqladmin/layout.html" %}
+{% block content %}
+<div class="container-xl" lang="ru">
+  <h1 class="mb-3">Учётные записи</h1>
+  {% if error %}<p class="alert alert-danger" role="alert">{{ error }}</p>{% endif %}
+  <div class="row row-cards">
+    <div class="col-lg-7">
+      <section class="card">
+        <h2 class="card-header h3">Сотрудники</h2>
+        <div class="table-responsive">
+          <table class="table table-vcenter card-table">
+            <thead><tr><th>Логин</th><th>Роль</th><th>Доступ</th><th></th></tr></thead>
+            <tbody>
+            {% for account in accounts %}
+              <tr>
+                <td>{{ account.username }}</td><td>{{ roles[account.role] }}</td>
+                <td>{{ 'Активен' if account.active else 'Отключён' }}</td>
+                <td>
+                  {% if account.active and account.username != request.session.user_id %}
+                  <form method="post">
+                    <input type="hidden" name="username" value="{{ account.username }}">
+                    <button class="btn btn-sm btn-outline-danger" name="action" value="disable"
+                            aria-label="Отключить {{ account.username }}">Отключить</button>
+                  </form>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+    <div class="col-lg-5">
+      <form class="card" method="post">
+        <h2 class="card-header h3">Добавить сотрудника или изменить доступ</h2>
+        <div class="card-body">
+          <p class="text-secondary">Если логин уже есть, команда изменит пароль и роль сотрудника, завершит его сеансы и включит доступ.</p>
+          <div class="mb-3">
+            <label class="form-label" for="staff-name">Логин</label>
+            <input id="staff-name" name="username" class="form-control" autocomplete="off" minlength="3" maxlength="64" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="staff-role">Роль</label>
+            <select id="staff-role" name="role" class="form-select" required>
+              {% for value, label in roles.items() %}
+              <option value="{{ value }}"{% if value == 'editor' %} selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="staff-password">Новый пароль</label>
+            <input id="staff-password" name="password" type="password" class="form-control"
+                   autocomplete="new-password" minlength="14" maxlength="256" required>
+            <div class="form-hint">Минимум 14 символов.</div>
+          </div>
+          <button class="btn btn-primary" name="action" value="set">Сохранить доступ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

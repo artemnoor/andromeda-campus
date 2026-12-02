@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <filter id="mark" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <!-- Keep the gold mark from the official Telegram avatar and render it in white. -->
+    <feColorMatrix type="matrix" values="
+      0 0  0 0 1
+      0 0  0 0 1
+      0 0  0 0 1
+      3 0 -3 0 -.32" />
+  </filter>
+</svg>

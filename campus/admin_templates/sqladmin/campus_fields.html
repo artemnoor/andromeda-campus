@@ -1,0 +1,64 @@
+{% from 'sqladmin/_macros.html' import render_field %}
+{% macro campus_fields(model_view, form, lookup_url, editing=false, obj=none) %}
+  {% for field in form if field.widget.input_type == 'hidden' %}{{ field }}{% endfor %}
+  {% for title, names, expanded in model_view.form_sections %}
+    {% set section = namespace(invalid=false) %}
+    {% for name in names if name in form and form[name].errors %}{% set section.invalid = true %}{% endfor %}
+    <details class="form-fieldset mb-3" {% if expanded or section.invalid %}open{% endif %}>
+      <summary class="h3 mb-3">{{ title }}</summary>
+      {% for name in names %}
+        {% if name == 'logo_upload' %}
+          <div class="mb-3 row">
+            <label for="logo-upload" class="form-label col-sm-2 col-form-label">Логотип клуба</label>
+            <div class="col-sm-10">
+              {% if obj and obj.logo_record and obj.logo_record.has_image %}
+                <img class="d-block rounded border mb-2"
+                     src="{{ url_for('admin:view-organization-preview_logo', slug=obj.slug) }}"
+                     alt="Текущий логотип клуба"
+                     style="width: 6rem; height: 6rem; padding: .3rem; object-fit: contain">
+              {% endif %}
+              <input id="logo-upload" name="logo_upload" type="file" class="form-control"
+                     accept="image/jpeg,image/png,image/webp" aria-describedby="logo-hint">
+              <div id="logo-hint" class="form-hint">Показывается в списке клубов на главной. JPG, PNG или WebP до 5 МБ.</div>
+              {% if obj and obj.logo_record and obj.logo_record.has_image %}
+                <label class="form-check mt-2">
+                  <input type="checkbox" name="logo_remove" value="1" class="form-check-input">
+                  <span class="form-check-label">Убрать текущий логотип</span>
+                </label>
+              {% endif %}
+            </div>
+          </div>
+        {% elif name == 'cover_upload' %}
+          <div class="mb-3 row">
+            <label for="cover-upload" class="form-label col-sm-2 col-form-label">Обложка клуба</label>
+            <div class="col-sm-10">
+              {% if obj and (obj.cover_record or obj.image_url) %}
+                <img class="d-block rounded border mb-2"
+                     src="{{ url_for('admin:view-organization-preview_cover', slug=obj.slug) if obj.cover_record else obj.image_url }}"
+                     alt="Текущая обложка клуба" referrerpolicy="no-referrer"
+                     style="width: 100%; max-width: 20rem; max-height: 12rem; object-fit: contain">
+              {% endif %}
+              <input id="cover-upload" name="cover_upload" type="file" class="form-control"
+                     accept="image/jpeg,image/png,image/webp" aria-describedby="cover-hint">
+              <div id="cover-hint" class="form-hint">JPG, PNG или WebP до 5 МБ. Файл загрузится при сохранении карточки.</div>
+              {% if obj and (obj.cover_record or obj.image_url) %}
+                <label class="form-check mt-2">
+                  <input type="checkbox" name="cover_remove" value="1" class="form-check-input">
+                  <span class="form-check-label">Убрать текущую обложку</span>
+                </label>
+              {% endif %}
+            </div>
+          </div>
+        {% elif name == 'slug' and editing %}
+          <div class="mb-3 row">
+            {{ form.slug.label(class_='form-label col-sm-2 col-form-label') }}
+            <div class="col-sm-10">{{ form.slug(readonly=true) }}</div>
+          </div>
+        {% else %}
+          {{ render_field(form[name], ajax_lookup_url=lookup_url) }}
+        {% endif %}
+      {% endfor %}
+    </details>
+  {% endfor %}
+{% endmacro %}
+
