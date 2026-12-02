@@ -15,7 +15,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd 'pg_isready -U campus -d campus_ci_test'
+          --health-cmd "pg_isready -U campus -d campus_ci_test"
           --health-interval 3s --health-timeout 4s --health-retries 20
     env:
       CAMPUS_DATABASE_URL: postgresql+psycopg://campus:campus-ci-database@localhost:5432/campus_ci_test
