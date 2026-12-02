@@ -23,7 +23,11 @@ from campus.db.session import engine
 
 app = FastAPI(title="Andromeda Campus API", version="1.0.0")
 router = APIRouter(
-    prefix="/api/v1", responses={code: {"model": c.Error} for code in (401, 404, 409, 422, 429, 503)}
+    prefix="/api/v1",
+    responses={
+        **{code: {"model": c.Error} for code in (401, 404, 409, 429, 503)},
+        422: {"model": c.Error, "description": "Unprocessable Content"},
+    },
 )
 bearer = HTTPBearer(auto_error=False)
 local_rate_secret = token_urlsafe(32)
